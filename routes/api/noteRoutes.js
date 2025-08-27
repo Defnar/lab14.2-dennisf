@@ -1,5 +1,5 @@
 const router = require("express").Router();
-const { Note } = require("../../models");
+const Note = require("../../models/Note");
 const { authMiddleware } = require("../../utils/auth");
 
 // Apply authMiddleware to all routes in this file
@@ -42,9 +42,9 @@ router.put("/:id", async (req, res) => {
     if (!note) {
       return res.status(404).json({ message: "No note found with this id!" });
     }
-    if (req.user._id !== note.user) {
+    if (req.user._id !== note.user.toString()) {
       return res
-        .status(401)
+        .status(403)
         .json({ message: "User not authorized to edit this note" });
     }
     res.json(note);
@@ -61,9 +61,9 @@ router.delete("/:id", async (req, res) => {
     if (!note) {
       return res.status(404).json({ message: "No note found with this id!" });
     }
-    if (req.user._id !== note.user) {
+    if (req.user._id !== note.user.toString()) {
       return res
-        .status(401)
+        .status(403)
         .json({ message: "User not authorized to edit this note" });
     }
     res.json({ message: "Note deleted!" });
