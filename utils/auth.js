@@ -45,6 +45,7 @@ module.exports = {
           .status(403)
           .json({ message: "User not authorized to edit this note" });
       }
+      req.note = note;
       next();
     } catch (err) {
       res.status(500).json(err);
