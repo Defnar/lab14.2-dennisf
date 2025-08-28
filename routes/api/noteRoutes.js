@@ -1,6 +1,6 @@
 const router = require("express").Router();
 const Note = require("../../models/Note");
-const { authMiddleware } = require("../../utils/auth");
+const { authMiddleware, userMiddleware } = require("../../utils/auth");
 
 // Apply authMiddleware to all routes in this file
 router.use(authMiddleware);
@@ -33,40 +33,31 @@ router.post("/", async (req, res) => {
 });
 
 // PUT /api/notes/:id - Update a note
-router.put("/:id", async (req, res) => {
+router.put("/:id", userMiddleware, async (req, res) => {
   try {
-    // This needs an authorization check
     const note = await Note.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
     });
     if (!note) {
       return res.status(404).json({ message: "No note found with this id!" });
     }
-    if (req.user._id !== note.user.toString()) {
-      return res
-        .status(403)
-        .json({ message: "User not authorized to edit this note" });
-    }
+
     res.json(note);
+
   } catch (err) {
     res.status(500).json(err);
   }
 });
 
 // DELETE /api/notes/:id - Delete a note
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", userMiddleware, async (req, res) => {
   try {
-    // This needs an authorization check
     const note = await Note.findByIdAndDelete(req.params.id);
     if (!note) {
       return res.status(404).json({ message: "No note found with this id!" });
     }
-    if (req.user._id !== note.user.toString()) {
-      return res
-        .status(403)
-        .json({ message: "User not authorized to edit this note" });
-    }
     res.json({ message: "Note deleted!" });
+
   } catch (err) {
     res.status(500).json(err);
   }
