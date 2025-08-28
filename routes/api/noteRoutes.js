@@ -35,6 +35,7 @@ router.post("/", async (req, res) => {
 // PUT /api/notes/:id - Update a note
 router.put("/:id", userMiddleware, async (req, res) => {
   try {
+    // This needs an authorization check
     const note = await Note.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
     });
@@ -43,7 +44,6 @@ router.put("/:id", userMiddleware, async (req, res) => {
     }
 
     res.json(note);
-
   } catch (err) {
     res.status(500).json(err);
   }
@@ -52,12 +52,12 @@ router.put("/:id", userMiddleware, async (req, res) => {
 // DELETE /api/notes/:id - Delete a note
 router.delete("/:id", userMiddleware, async (req, res) => {
   try {
+    // This needs an authorization check
     const note = await Note.findByIdAndDelete(req.params.id);
     if (!note) {
       return res.status(404).json({ message: "No note found with this id!" });
     }
     res.json({ message: "Note deleted!" });
-
   } catch (err) {
     res.status(500).json(err);
   }
